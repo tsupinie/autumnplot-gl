@@ -13,6 +13,7 @@ uniform lowp float u_bb_height; // Normalized by texture height
 uniform highp float u_bb_mag_bin_size;
 uniform highp float u_bb_mag_wrap;
 uniform int u_rotate_with_map;
+uniform int u_sh_flip;
 
 uniform sampler2D u_rot_sampler;
 
@@ -92,25 +93,28 @@ void main() {
 
     vec4 offset = vec4(0.0, 0.0, 0.0, 0.0);
     vec2 texcoord = vec2(0.0, 0.0);
+
+    bool is_sh = a_pos.y > 0.5;
+    lowp float offset_sign = bool(u_sh_flip) && is_sh ? -1. : 1.;
     
     if (u_zoom >= min_zoom) {
         // Subtracting a small number off of u_bb_mag_wrap fixes (I think) a precision issue on some GPUs
         vec2 tex_loc = vec2(mod(mag, u_bb_mag_wrap - 1e-5) / u_bb_mag_bin_size * u_bb_width, floor(mag / (u_bb_mag_wrap - 1e-5)) * u_bb_height);
 
         if (corner < 0.5) {
-            offset = vec4(-u_bb_size, u_bb_size, 0., 0.);
+            offset = vec4(offset_sign * -u_bb_size, u_bb_size, 0., 0.);
             texcoord = tex_loc;
         }
         else if (corner < 1.5) {
-            offset = vec4(u_bb_size, u_bb_size, 0., 0.);
+            offset = vec4(offset_sign * u_bb_size, u_bb_size, 0., 0.);
             texcoord = tex_loc + vec2(u_bb_width, 0.0);
         }
         else if (corner < 2.5) {
-            offset = vec4(-u_bb_size, -u_bb_size * (2. / bb_aspect - 1.), 0., 0.);
+            offset = vec4(offset_sign * -u_bb_size, -u_bb_size * (2. / bb_aspect - 1.), 0., 0.);
             texcoord = tex_loc + vec2(0.0, u_bb_height);
         }
         else if (corner < 3.5) {
-            offset = vec4(u_bb_size, -u_bb_size * (2. / bb_aspect - 1.), 0., 0.);
+            offset = vec4(offset_sign * u_bb_size, -u_bb_size * (2. / bb_aspect - 1.), 0., 0.);
             texcoord = tex_loc + vec2(u_bb_width, u_bb_height);
         }
 

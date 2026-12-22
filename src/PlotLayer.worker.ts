@@ -30,8 +30,8 @@ function makeBBElements(field_lats: Float32Array, field_lons: Float32Array, min_
 
             const pt_ll = new LngLat(lon, lat).toMercatorCoord();
 
-            pts[istart_pts + 0] = pt_ll.x; 
-            pts[istart_pts + 1] = pt_ll.y; 
+            pts[istart_pts + 0] = pt_ll.x;
+            pts[istart_pts + 1] = pt_ll.y;
 
             // Pack the min zoom in with the texture coordinates; only works because the min zoom is always an integer
             // Another gotcha is that if the i texcoord is 1, then that bump up the zoom that gets unpacked on the GPU, which causes may cause the last column of billboards to

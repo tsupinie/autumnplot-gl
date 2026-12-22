@@ -230,7 +230,7 @@ class Hodographs<GridType extends AutoZoomGrid, MapType extends MapLikeType> ext
         const max_zoom = map.getMaxZoom();
 
         const bg_billboard = new BillboardCollection(this.profile_field.getStormMotionGrid(), this.opts.thin_fac, max_zoom, bg_image, HODO_BG_DIMS, this.bg_size * 0.004,
-                                                     {color: Color.fromHex(this.opts.bgcolor), rotate_with_map: false});
+                                                     {color: Color.fromHex(this.opts.bgcolor), rotate_with_map: false, sh_flip: false});
         await bg_billboard.setup(gl);
 
         this.gl_elems = {

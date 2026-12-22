@@ -14,6 +14,7 @@ interface BillboardCollectionOpts {
     color?: Color;
     cmap?: ColorMap;
     rotate_with_map?: boolean;
+    sh_flip?: boolean;
 }
 
 interface BillboardCollectionGLElems {
@@ -34,6 +35,7 @@ class BillboardCollection<ArrayType extends TypedArray, GridType extends AutoZoo
     public readonly cmap: ColorMap | null;
     public readonly shader_manager: ShaderProgramManager;
     public readonly rotate_with_map: boolean;
+    public readonly sh_flip: boolean;
     public readonly size_multiplier: number;
     public readonly thin_fac: number;
     public readonly max_zoom: number;
@@ -50,7 +52,7 @@ class BillboardCollection<ArrayType extends TypedArray, GridType extends AutoZoo
         this.color = opts.color === undefined ? new Color([0, 0, 0, 1]) : opts.color;
         this.cmap = opts.cmap === undefined ? null : opts.cmap;
         this.rotate_with_map = opts.rotate_with_map === undefined ? true : opts.rotate_with_map;
-
+        this.sh_flip = opts.sh_flip === undefined ? true : opts.sh_flip;
         this.field = field;
         this.spec = billboard_spec;
         this.size_multiplier = billboard_size_mult;
@@ -132,6 +134,7 @@ class BillboardCollection<ArrayType extends TypedArray, GridType extends AutoZoo
             {'u_bb_size': bb_size, 'u_bb_width': bb_width, 'u_bb_height': bb_height,
              'u_bb_mag_bin_size': this.spec.BB_MAG_BIN_SIZE, 'u_bb_mag_wrap': this.spec.BB_MAG_WRAP, 'u_offset': 0,
              'u_map_aspect': map_height / map_width, 'u_zoom': map_zoom, 'u_rotate_with_map': this.rotate_with_map ? 1 : 0,
+             'u_sh_flip': this.sh_flip ? 1 : 0,
              'u_missing_u': missing.u, 'u_missing_v': missing.v,
               ...this.shader_manager.getShaderUniforms(render_data)},
             samplers

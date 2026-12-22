@@ -195,9 +195,12 @@ async function makeHREFLayers() {
 
 async function makeGFSLayers() {
     const grid_gfs = new apgl.PlateCarreeGrid(1441, 721, 0, -90, 360, 90);
+    const grid_gfs_wind = new apgl.PlateCarreeGrid(1440, 721, 0, -90, 359.75, 90);
 
     const colormap = apgl.colormaps.pw_t2m
-    const t2m_data = await fetchBinary('data/gfs.bin.gz');
+    const t2m_data = await fetchBinary('data/gfs_20261222f000.t2m.bin.gz');
+    const u10m_data = await fetchBinary('data/gfs_20261222f000.u10.bin.gz');
+    const v10m_data = await fetchBinary('data/gfs_20261222f000.v10.bin.gz');
 
     const t2m_data_pad = new float16.Float16Array(grid_gfs.ni * grid_gfs.nj);
 
@@ -212,19 +215,25 @@ async function makeGFSLayers() {
     }
 
     const t2m_field = new apgl.RawScalarField(grid_gfs, t2m_data_pad);
+    const wind_field = new apgl.RawVectorField(grid_gfs_wind, u10m_data, v10m_data);
+
     const t2m_fill = new apgl.ContourFill(t2m_field, {'cmap': colormap});
+    const wind_barb = new apgl.Barbs(wind_field, {color: '#000000', thin_fac: 32});
+
     const t2m_filllayer = new apgl.PlotLayer('t2m_fill', t2m_fill);
+    const wind_layer = new apgl.PlotLayer('wind_barb', wind_barb);
 
     const t2m_contour = new apgl.Contour(t2m_field, {levels: [32], line_width: 4});
     const t2m_contourlayer = new apgl.PlotLayer('t2m_contour', t2m_contour);
     const labels = new apgl.ContourLabels(t2m_contour, {text_color: '#ffffff', halo: true, font_url_template: 'https://autumnsky.us/glyphs/{fontstack}/{range}.pbf'});
     const label_layer = new apgl.PlotLayer('label', labels);
+    
 
     const svg = apgl.makeColorBar(colormap, {label: "Temperature", fontface: 'Trebuchet MS', 
                                              ticks: [-60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120],
                                              orientation: 'horizontal', tick_direction: 'bottom'});
 
-    return {layers: [t2m_filllayer, t2m_contourlayer, label_layer], colorbar: [svg]};
+    return {layers: [t2m_filllayer, wind_layer, t2m_contourlayer, label_layer], colorbar: [svg]};
 }
 
 async function makeHodoLayers() {
