@@ -8,7 +8,7 @@ import { MapLikeType } from './Map';
 import { RenderMethodArg, TypedArrayStr, WebGLAnyRenderingContext, isWebGL2Ctx } from './AutumnTypes';
 import { WorkerPool, createWorkerPool } from './WorkerPool';
 
-const worker = new Worker(new URL('./PlotLayer.worker', import.meta.url));
+const worker = new Worker(new URL('./PlotLayer.worker', import.meta.url), {type: 'module'});
 const layer_worker = Comlink.wrap<PlotLayerWorker>(worker);
 
 let c_worker_pool: WorkerPool<ContourCreatorWorker> | null = null;
@@ -19,7 +19,7 @@ function getContourWorkerPool(wasm_base_url: string | undefined, n_workers: numb
 
     const c_workers = [];
     for (let iw = 0; iw < n_workers; iw++) {
-        c_workers.push(new Worker(new URL('./ContourCreator.worker', import.meta.url)));
+        c_workers.push(new Worker(new URL('./ContourCreator.worker', import.meta.url), {type: 'module'}));
     }
 
     const pool = createWorkerPool<ContourCreatorWorker>(c_workers, wkr => wkr.init(wasm_base_url));
