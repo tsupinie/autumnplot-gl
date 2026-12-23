@@ -6,7 +6,12 @@ import { layer_worker } from "../PlotComponent";
 import { domainBufferMixin } from "./DomainBuffer";
 import { GridElement } from "./GridCoordinates";
 
-async function makeCartesianDomainBuffers(gl: WebGLAnyRenderingContext, grid: StructuredGrid, simplify_ni: number, simplify_nj: number, opts?: {margin_r?: boolean, margin_s?: boolean}) {
+interface DomainBufferOpts {
+    margin_r?: boolean;
+    margin_s?: boolean;
+}
+
+async function makeCartesianDomainBuffers(gl: WebGLAnyRenderingContext, grid: StructuredGrid, simplify_ni: number, simplify_nj: number, opts?: DomainBufferOpts) {
     opts = opts === undefined ? {} : opts;
     const use_margin_r = opts.margin_r === undefined ? true : opts.margin_r;
     const use_margin_s = opts.margin_s === undefined ? true : opts.margin_s;
@@ -105,7 +110,14 @@ abstract class StructuredGrid extends domainBufferMixin(Grid) {
     protected async makeDomainBuffers(gl: WebGLAnyRenderingContext) {
         const simplify_ni = Math.max(Math.floor(this.ni / 20), 20);
         const simplify_nj = Math.max(Math.floor(this.nj / 20), 20);
-        return makeCartesianDomainBuffers(gl, this, simplify_ni, simplify_nj);
+
+        const buffer_opts: DomainBufferOpts = {};
+
+        if (this.is_global) {
+            buffer_opts.margin_r = false;
+        }
+
+        return makeCartesianDomainBuffers(gl, this, simplify_ni, simplify_nj, buffer_opts);
     }
 
     public sampleNearestGridPoint<T>(lon: number, lat: number, ary: NumberIndexable<T>, missing_val: T): {sample: T, sample_lon: number, sample_lat: number} {

@@ -15,6 +15,7 @@ uniform int u_mask_val;
 #endif
 
 uniform int u_interpolate;
+uniform int u_global;
 
 out highp vec4 fragColor;
 
@@ -22,10 +23,25 @@ void main() {
     lowp vec2 pixel_sub = mod(v_tex_coord + 0.5 * u_pixel_size, u_pixel_size);
     lowp vec2 pixel_pos = v_tex_coord - pixel_sub;
 
-    highp float fill_val_sw = get_field_value(pixel_pos);
-    highp float fill_val_se = get_field_value(pixel_pos + vec2(u_pixel_size.x, 0.));
-    highp float fill_val_ne = get_field_value(pixel_pos + u_pixel_size);
-    highp float fill_val_nw = get_field_value(pixel_pos + vec2(0., u_pixel_size.y));
+    highp float fill_val_sw, fill_val_se, fill_val_ne, fill_val_nw;
+
+    if (pixel_pos.x < 0. && u_global == 1) {
+        fill_val_sw = get_field_value(vec2(1., pixel_pos.y));
+        fill_val_nw = get_field_value(vec2(1., pixel_pos.y + u_pixel_size.y));
+    }
+    else {
+        fill_val_sw = get_field_value(pixel_pos);
+        fill_val_nw = get_field_value(pixel_pos + vec2(0., u_pixel_size.y));
+    }
+
+    if (pixel_pos.x > 1. - u_pixel_size.x && u_global == 1) {
+        fill_val_se = get_field_value(vec2(0., pixel_pos.y));
+        fill_val_ne = get_field_value(vec2(0., pixel_pos.y + u_pixel_size.y));
+    }
+    else {
+        fill_val_se = get_field_value(pixel_pos + vec2(u_pixel_size.x, 0.));
+        fill_val_ne = get_field_value(pixel_pos + u_pixel_size);
+    }
 
     int draw_mask = 1;
 
