@@ -3,6 +3,9 @@
 import Module from './cpp/marchingsquares';
 import { MarchingSquaresModule } from './cpp/marchingsquares';
 
+// Make webpack bundle the wasm file
+new URL('./cpp/marchingsquares.wasm', import.meta.url);
+
 let msm_promise: Promise<MarchingSquaresModule> | null = null;
 
 interface InitMSModuleOpts {
