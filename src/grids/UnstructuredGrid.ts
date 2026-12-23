@@ -29,7 +29,7 @@ class UnstructuredGrid extends autoZoomGridMixin(Grid) {
     constructor(coords: {lon: number, lat: number}[], zoom?: Uint8Array) {
         const MAX_DIM = 4096;
 
-        super('unstructured', true, Math.min(coords.length, MAX_DIM), Math.floor(coords.length / MAX_DIM) + 1);
+        super('unstructured', true, false, Math.min(coords.length, MAX_DIM), Math.floor(coords.length / MAX_DIM) + 1);
         this.coords = coords;
         this.zoom_arg = zoom === undefined ? null : zoom;
 

@@ -25,7 +25,7 @@ class RadarSweepGrid extends gridCoordinateMixin(StructuredGrid) {
     readonly geod: GeodesicClass;
 
     constructor(nr: number, nt: number, start_rn: number, end_rn: number, start_az: number, end_az: number, longitude: number, latitude: number, thin_x?: number, thin_y?: number) {
-        super('radar', true, nr, nt, thin_x, thin_y);
+        super('radar', true, false, nr, nt, thin_x, thin_y);
 
         this.longitude = longitude;
         this.latitude = latitude;

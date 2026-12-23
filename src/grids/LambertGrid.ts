@@ -45,7 +45,7 @@ class LambertGrid extends autoZoomGridMixin(gridCoordinateMixin(StructuredGrid))
      */
     constructor(ni: number, nj: number, lon_0: number, lat_0: number, lat_std: [number, number], 
                 ll_x: number, ll_y: number, ur_x: number, ur_y: number, a?: number, b?: number, thin_x?: number, thin_y?: number) {
-        super('lcc', true, ni, nj, thin_x, thin_y);
+        super('lcc', true, false, ni, nj, thin_x, thin_y);
 
         this.lon_0 = lon_0;
         this.lat_0 = lat_0;

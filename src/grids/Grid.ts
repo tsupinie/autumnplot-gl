@@ -24,12 +24,14 @@ abstract class Grid {
     public readonly ni: number;
     public readonly nj: number;
     public readonly is_conformal: boolean;
+    public readonly is_global: boolean;
 
-    constructor(type: GridType, is_conformal: boolean, ni: number, nj: number) {
+    constructor(type: GridType, is_conformal: boolean, is_global: boolean, ni: number, nj: number) {
         this.type = type;
         this.is_conformal = is_conformal;
         this.ni = ni;
         this.nj = nj;
+        this.is_global = is_global;
     }
 
     public abstract getEarthCoords(): EarthCoords;

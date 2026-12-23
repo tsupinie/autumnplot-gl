@@ -34,8 +34,8 @@ abstract class StructuredGrid extends domainBufferMixin(Grid) {
     protected readonly thin_x: number;
     protected readonly thin_y: number;
 
-    constructor(type: GridType, is_conformal: boolean, ni: number, nj: number, thin_x?: number, thin_y?: number) {
-        super(type, is_conformal, ni, nj);
+    constructor(type: GridType, is_conformal: boolean, is_global: boolean, ni: number, nj: number, thin_x?: number, thin_y?: number) {
+        super(type, is_conformal, is_global, ni, nj);
 
         this.thin_x = thin_x === undefined ? 1 : thin_x;
         this.thin_y = thin_y === undefined ? 1 : thin_y;

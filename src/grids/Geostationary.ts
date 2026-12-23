@@ -25,7 +25,7 @@ class GeostationaryImage extends gridCoordinateMixin(StructuredGrid) {
     private readonly vpp: (a: number, b: number, opts?: {inverse: boolean}) => [number, number];
 
     constructor(ni: number, nj: number, ll_x: number, ll_y: number, ur_x: number, ur_y: number, satellite_lon: number, thin_x?: number, thin_y?: number) {
-        super('geostationary', false, ni, nj, thin_x, thin_y);
+        super('geostationary', false, false, ni, nj, thin_x, thin_y);
 
         this.satellite_lon = satellite_lon;
         this.ll_x = ll_x;
