@@ -2,7 +2,6 @@
 // Should rename this eventually
 import Module from './cpp/marchingsquares';
 import { MarchingSquaresModule } from './cpp/marchingsquares';
-import './cpp/marchingsquares.wasm';
 
 let msm_promise: Promise<MarchingSquaresModule> | null = null;
 
