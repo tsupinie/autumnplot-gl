@@ -3,9 +3,6 @@
 import Module from './cpp/marchingsquares';
 import { MarchingSquaresModule } from './cpp/marchingsquares';
 
-// Make webpack bundle the wasm file
-new URL('./cpp/marchingsquares.wasm', import.meta.url);
-
 let msm_promise: Promise<MarchingSquaresModule> | null = null;
 
 interface InitMSModuleOpts {
@@ -14,7 +11,10 @@ interface InitMSModuleOpts {
 
 function initMSModule(opts: InitMSModuleOpts) {
     if (msm_promise === null) {
-        msm_promise = Module({'locateFile': (fname: string, dir: string) => (opts.document_script === undefined ? dir : opts.document_script) + fname});
+        msm_promise = Module({'locateFile': (fname: string, dir: string) => {
+            const path = opts.document_script === undefined ? dir : opts.document_script;
+            return path + fname;
+        }});
     }
 
     return msm_promise;
