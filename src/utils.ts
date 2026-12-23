@@ -1,14 +1,17 @@
 import { TypedArray, TypedArrayStr } from "./AutumnTypes";
 
-function getMinZoom(jlat: number, ilon: number, thin_fac_base: number) {
-    const zoom_base = 1;
+function getMinZoom(ni: number, nj: number, jlat: number, ilon: number, thin_fac_base: number) {
+    const npts = Math.max(ni, nj);
+
+    const zoom_base = Math.log2(thin_fac_base) + 1;
+    const zoom_range = Math.log2(npts);
 
     let zoom = zoom_base;
-    let thin_fac = thin_fac_base;
+    let thin_fac = 2;
 
-    while (((jlat % thin_fac) != 0) || ((ilon % thin_fac) != 0)) {
-        zoom += 1;
-        thin_fac /= 2;
+    while (((jlat % thin_fac) == 0) && ((ilon % thin_fac) == 0) && zoom > zoom_base - zoom_range) {
+        zoom -= 1;
+        thin_fac *= 2;
     }
 
     return zoom;

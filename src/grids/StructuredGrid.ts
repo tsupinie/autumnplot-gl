@@ -76,7 +76,7 @@ abstract class StructuredGrid extends domainBufferMixin(Grid) {
         for (let ilat = 0; ilat < this.nj * this.thin_y; ilat++) {
             for (let ilon = 0; ilon < this.ni * this.thin_x; ilon++) {
                 const idx = ilat * this.ni + ilon;
-                min_zoom[idx] = getMinZoom(ilat, ilon, zoom_thin_fac);
+                min_zoom[idx] = getMinZoom(this.ni, this.nj, ilat, ilon, zoom_thin_fac);
             }
         }
 
