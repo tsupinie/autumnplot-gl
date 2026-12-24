@@ -56,14 +56,16 @@ void main() {
     mat4 map_stretch_matrix = scalingMatrix(1.0, 1. / u_map_aspect, 1.0);
 
     vec4 pivot_pos = projectTile(a_pos.xy + globe_offset);
-    float globe_rotation = 0.0;
+    float globe_rotation_ang = 0.0;
 
     if (u_rotate_with_map == 1) {
         vec4 pivot_pos_ihat = projectTile(a_pos.xy + globe_offset + vec2(1e-5, 0.));
         // Surely there's a more linear-algebra-y way to do this than converting all the rotations to an angle.
         vec2 pivot_east = normalize((inverse(map_stretch_matrix) * (pivot_pos_ihat - pivot_pos)).xy);
-        globe_rotation = atan(pivot_east.x, pivot_east.y) - 3.141592654 / 2.0;
+        globe_rotation_ang = -atan(pivot_east.x, pivot_east.y) + 3.141592654 / 2.0;
     }
+    
+    mat4 globe_rotation = rotationZMatrix(globe_rotation_ang);
 
     highp float min_zoom = floor(a_tex_coord.x);
     lowp float corner = a_geom;
@@ -118,7 +120,7 @@ void main() {
             texcoord = tex_loc + vec2(u_bb_width, u_bb_height);
         }
 
-        mat4 barb_rotation = rotationZMatrix(ang - globe_rotation - rot);
+        mat4 barb_rotation = rotationZMatrix(ang - rot) * globe_rotation;
         offset = map_stretch_matrix * barb_rotation * offset;
     }
 
