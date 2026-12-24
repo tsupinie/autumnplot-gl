@@ -194,7 +194,7 @@ async function makeHREFLayers() {
 }
 
 async function makeGFSLayers() {
-    const grid_gfs = new apgl.PlateCarreeGrid(1440, 721, 0, -90, 359.75, 90, true);
+    const grid_gfs = new apgl.PlateCarreeGrid(1440, 721, 0, -90, 359.75, 90, {is_global: true});
 
     const colormap = apgl.colormaps.pw_t2m
     const t2m_data = await fetchBinary('data/gfs_20261222f000.t2m.bin.gz');
