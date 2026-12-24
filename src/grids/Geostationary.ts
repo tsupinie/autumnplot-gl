@@ -3,6 +3,11 @@ import { geostationaryProjection } from "../Map";
 import { gridCoordinateMixin } from "./GridCoordinates";
 import { StructuredGrid, makeCartesianDomainBuffers } from "./StructuredGrid";
 
+interface GeostationaryImageOpts {
+    thin_x?: number;
+    thin_y?: number;
+};
+
 /**
  * Grid for geostationary satellite images
  * 
@@ -24,8 +29,8 @@ class GeostationaryImage extends gridCoordinateMixin(StructuredGrid) {
 
     private readonly vpp: (a: number, b: number, opts?: {inverse: boolean}) => [number, number];
 
-    constructor(ni: number, nj: number, ll_x: number, ll_y: number, ur_x: number, ur_y: number, satellite_lon: number, thin_x?: number, thin_y?: number) {
-        super('geostationary', false, false, ni, nj, thin_x, thin_y);
+    constructor(ni: number, nj: number, ll_x: number, ll_y: number, ur_x: number, ur_y: number, satellite_lon: number, opts?: GeostationaryImageOpts) {
+        super('geostationary', false, false, ni, nj, opts);
 
         this.satellite_lon = satellite_lon;
         this.ll_x = ll_x;
@@ -61,7 +66,8 @@ class GeostationaryImage extends gridCoordinateMixin(StructuredGrid) {
         const {ni, nj, thin_x, thin_y, ll_x, ll_y, ur_x, ur_y} = 
             this.thinnedGridParameters(thin_fac, map_max_zoom, this.ll_x, this.ll_y, this.ur_x, this.ur_y);
 
-        return new GeostationaryImage(ni, nj, ll_x, ll_y, ur_x, ur_y, this.satellite_lon, this.thin_x * thin_x, this.thin_y * thin_y) as this;
+        return new GeostationaryImage(ni, nj, ll_x, ll_y, ur_x, ur_y, this.satellite_lon,
+                                      {thin_x: this.thin_x * thin_x, thin_y: this.thin_y * thin_y}) as this;
     }
 }
 

@@ -3,6 +3,12 @@ import { autoZoomGridMixin } from "./AutoZoom";
 import { gridCoordinateMixin } from "./GridCoordinates";
 import { StructuredGrid } from "./StructuredGrid";
 
+interface PlateCarreeRotatedGridOpts {
+    thin_x?: number;
+    thin_y?: number;
+    is_global?: boolean;
+};
+
 /** 
  * A rotated lat-lon (plate carree) grid with uniform grid spacing 
  *
@@ -38,12 +44,11 @@ class PlateCarreeRotatedGrid extends autoZoomGridMixin(gridCoordinateMixin(Struc
      * @param ur_lon    - The longitude of the upper right corner of the grid (on the rotated earth)
      * @param ur_lat    - The latitude of the upper right corner of the grid (on the rotated earth)
      */
-    constructor(ni: number, nj: number, np_lon: number, np_lat: number, lon_shift: number, ll_lon: number, ll_lat: number, ur_lon: number, ur_lat: number, is_global?: boolean,
-                thin_x?: number, thin_y?: number) {
+    constructor(ni: number, nj: number, np_lon: number, np_lat: number, lon_shift: number, ll_lon: number, ll_lat: number, ur_lon: number, ur_lat: number, opts?: PlateCarreeRotatedGridOpts) {
+        opts = opts === undefined ? {} : opts;
+        const is_global = opts.is_global === undefined ? false : opts.is_global;
 
-        is_global = is_global === undefined ? false : is_global;
-
-        super('latlonrot', true, is_global, ni, nj, thin_x, thin_y);
+        super('latlonrot', true, is_global, ni, nj, opts);
 
         this.np_lon = np_lon;
         this.np_lat = np_lat;
@@ -83,8 +88,8 @@ class PlateCarreeRotatedGrid extends autoZoomGridMixin(gridCoordinateMixin(Struc
         const {ni, nj, thin_x, thin_y, ll_x: ll_lon, ll_y: ll_lat, ur_x: ur_lon, ur_y: ur_lat} = 
             this.thinnedGridParameters(thin_fac, map_max_zoom, this.ll_lon, this.ll_lat, this.ur_lon, this.ur_lat);
 
-        return new PlateCarreeRotatedGrid(ni, nj, this.np_lon, this.np_lat, this.lon_shift, ll_lon, ll_lat, ur_lon, ur_lat, this.is_global,
-                                          this.thin_x * thin_x, this.thin_y * thin_y) as this;
+        return new PlateCarreeRotatedGrid(ni, nj, this.np_lon, this.np_lat, this.lon_shift, ll_lon, ll_lat, ur_lon, ur_lat,
+                                          {is_global: this.is_global, thin_x: this.thin_x * thin_x, thin_y: this.thin_y * thin_y}) as this;
     }
 }
 

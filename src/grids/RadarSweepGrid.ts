@@ -3,6 +3,11 @@ import { gridCoordinateMixin } from "./GridCoordinates";
 import { StructuredGrid, makeCartesianDomainBuffers } from "./StructuredGrid";
 import { WebGLAnyRenderingContext } from "../AutumnTypes";
 
+interface RadarSweepGridOpts {
+    thin_x?: number;
+    thin_y?: number;
+}
+
 /**
  * A grid for a radar sweep centered at a certain latitude and longitude.
  * 
@@ -24,8 +29,8 @@ class RadarSweepGrid extends gridCoordinateMixin(StructuredGrid) {
     readonly end_az: number;
     readonly geod: GeodesicClass;
 
-    constructor(nr: number, nt: number, start_rn: number, end_rn: number, start_az: number, end_az: number, longitude: number, latitude: number, thin_x?: number, thin_y?: number) {
-        super('radar', true, false, nr, nt, thin_x, thin_y);
+    constructor(nr: number, nt: number, start_rn: number, end_rn: number, start_az: number, end_az: number, longitude: number, latitude: number, opts?: RadarSweepGridOpts) {
+        super('radar', true, false, nr, nt, opts);
 
         this.longitude = longitude;
         this.latitude = latitude;
@@ -91,7 +96,8 @@ class RadarSweepGrid extends gridCoordinateMixin(StructuredGrid) {
         const {ni: nr, nj: nt, thin_x, thin_y, ll_x: start_az, ll_y: start_rn, ur_x: end_az, ur_y: end_rn} = 
             this.thinnedGridParameters(thin_fac, map_max_zoom, this.end_az, this.end_rn, this.start_az, this.start_rn);
 
-        return new RadarSweepGrid(nr, nt, start_rn, end_rn, start_az, end_az, this.longitude, this.latitude, thin_x * this.thin_x, thin_y * this.thin_y) as this;
+        return new RadarSweepGrid(nr, nt, start_rn, end_rn, start_az, end_az, this.longitude, this.latitude,
+                                  {thin_x: thin_x * this.thin_x, thin_y: thin_y * this.thin_y}) as this;
     }
 }
 

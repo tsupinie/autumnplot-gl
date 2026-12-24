@@ -34,16 +34,22 @@ async function makeCartesianDomainBuffers(gl: WebGLAnyRenderingContext, grid: St
     return {'vertices': vertices, 'texcoords': texcoords};
 }
 
+interface StructuredGridOpts {
+    thin_x?: number;
+    thin_y?: number;
+};
+
 /** A structured grid (in this case meaning a cartesian grid with i and j coordinates) */
 abstract class StructuredGrid extends domainBufferMixin(Grid) {
     protected readonly thin_x: number;
     protected readonly thin_y: number;
 
-    constructor(type: GridType, is_conformal: boolean, is_global: boolean, ni: number, nj: number, thin_x?: number, thin_y?: number) {
+    constructor(type: GridType, is_conformal: boolean, is_global: boolean, ni: number, nj: number, opts?: StructuredGridOpts) {
         super(type, is_conformal, is_global, ni, nj);
 
-        this.thin_x = thin_x === undefined ? 1 : thin_x;
-        this.thin_y = thin_y === undefined ? 1 : thin_y;
+        opts = opts === undefined ? {} : opts;
+        this.thin_x = opts.thin_x === undefined ? 1 : opts.thin_x;
+        this.thin_y = opts.thin_y === undefined ? 1 : opts.thin_y;
     }
 
     public abstract getEarthCoords(ni?: number, nj?: number, which_i?: GridElement, which_j?: GridElement): EarthCoords;

@@ -4,6 +4,11 @@ import { WGS84_SEMIMAJOR, WGS84_SEMIMINOR } from "./Grid";
 import { gridCoordinateMixin } from "./GridCoordinates";
 import { StructuredGrid } from "./StructuredGrid";
 
+interface LambertGridOpts {
+    thin_x?: number;
+    thin_y?: number;
+};
+
 /** 
  * A Lambert conformal conic grid with uniform grid spacing 
  *
@@ -44,8 +49,8 @@ class LambertGrid extends autoZoomGridMixin(gridCoordinateMixin(StructuredGrid))
      * @param b       - The semiminor axis of the assumed shape of Earth in meters
      */
     constructor(ni: number, nj: number, lon_0: number, lat_0: number, lat_std: [number, number], 
-                ll_x: number, ll_y: number, ur_x: number, ur_y: number, a?: number, b?: number, thin_x?: number, thin_y?: number) {
-        super('lcc', true, false, ni, nj, thin_x, thin_y);
+                ll_x: number, ll_y: number, ur_x: number, ur_y: number, a?: number, b?: number, opts?: LambertGridOpts) {
+        super('lcc', true, false, ni, nj, opts);
 
         this.lon_0 = lon_0;
         this.lat_0 = lat_0;
@@ -114,7 +119,8 @@ class LambertGrid extends autoZoomGridMixin(gridCoordinateMixin(StructuredGrid))
         const {ni, nj, thin_x, thin_y, ll_x, ll_y, ur_x, ur_y} = 
             this.thinnedGridParameters(thin_fac, map_max_zoom, this.ll_x, this.ll_y, this.ur_x, this.ur_y);
 
-        return new LambertGrid(ni, nj, this.lon_0, this.lat_0, this.lat_std, ll_x, ll_y, ur_x, ur_y, this.a, this.b, this.thin_x * thin_x, this.thin_y * thin_y) as this;
+        return new LambertGrid(ni, nj, this.lon_0, this.lat_0, this.lat_std, ll_x, ll_y, ur_x, ur_y, this.a, this.b,
+                               {thin_x: this.thin_x * thin_x, thin_y: this.thin_y * thin_y}) as this;
     }
 }
 

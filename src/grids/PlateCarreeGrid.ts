@@ -2,6 +2,12 @@ import { autoZoomGridMixin } from "./AutoZoom";
 import { gridCoordinateMixin } from "./GridCoordinates";
 import { StructuredGrid } from "./StructuredGrid";
 
+interface PlateCarreeGridOpts {
+    thin_x?: number;
+    thin_y?: number;
+    is_global?: boolean;
+};
+
 /** 
  * A plate carree (a.k.a. lat/lon) grid with uniform grid spacing 
  *
@@ -29,10 +35,11 @@ class PlateCarreeGrid extends autoZoomGridMixin(gridCoordinateMixin(StructuredGr
      * @param ur_lon - The longitude of the upper right corner of the grid
      * @param ur_lat - The latitude of the upper right corner of the grid
      */
-    constructor(ni: number, nj: number, ll_lon: number, ll_lat: number, ur_lon: number, ur_lat: number, is_global?: boolean, thin_x?: number, thin_y?: number) {
-        is_global = is_global === undefined ? false : is_global;
+    constructor(ni: number, nj: number, ll_lon: number, ll_lat: number, ur_lon: number, ur_lat: number, opts?: PlateCarreeGridOpts) {
+        opts = opts === undefined ? {} : opts;
+        const is_global = opts.is_global === undefined ? false : opts.is_global;
 
-        super('latlon', true, is_global, ni, nj, thin_x, thin_y);
+        super('latlon', true, is_global, ni, nj, opts);
 
         this.ll_lon = ll_lon;
         this.ll_lat = ll_lat;
@@ -65,7 +72,8 @@ class PlateCarreeGrid extends autoZoomGridMixin(gridCoordinateMixin(StructuredGr
         const {ni, nj, thin_x, thin_y, ll_x: ll_lon, ll_y: ll_lat, ur_x: ur_lon, ur_y: ur_lat} = 
             this.thinnedGridParameters(thin_fac, map_max_zoom, this.ll_lon, this.ll_lat, this.ur_lon, this.ur_lat);
 
-        return new PlateCarreeGrid(ni, nj, ll_lon, ll_lat, ur_lon, ur_lat, this.is_global, this.thin_x * thin_x, this.thin_y * thin_y) as this;
+        return new PlateCarreeGrid(ni, nj, ll_lon, ll_lat, ur_lon, ur_lat,
+                                   {is_global: this.is_global, thin_x: this.thin_x * thin_x, thin_y: this.thin_y * thin_y}) as this;
     }
 }
 
