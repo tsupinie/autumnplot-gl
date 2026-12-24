@@ -192,8 +192,8 @@ MarchingSquaresSegmentList* selectSegmentList(const bool quad_as_tri) {
 #define MAX4(a, b, c, d) (MAX(MAX(a, b), MAX(c, d)))
 
 template<typename T>
-std::vector<Contour> makeContours(const T* grid, const float* xs, const float* ys, const int nx, const int ny, const std::vector<float>& values, const bool quad_as_tri,
-                                  const T missing) {
+std::vector<Contour> makeContours(const T* grid, const float* xs, const float* ys, const int nx, const int ny, const std::vector<float>& values,
+                                  const bool is_global, const bool quad_as_tri, const T missing) {
     T esw, ese, enw, ene;
     float c;
     char segs_idx;
@@ -207,12 +207,15 @@ std::vector<Contour> makeContours(const T* grid, const float* xs, const float* y
         return contours;
     }
 
-    for (int i = 0; i < nx - 1; i++) {
+    const int nx_iter = is_global ? nx : nx - 1;
+
+    for (int i = 0; i < nx_iter; i++) {
+        const int ip1 = i == nx - 1 ? 0 : i + 1;
         for (int j = 0; j < ny - 1; j++) {
             esw = grid[i + nx * j];
-            ese = grid[(i + 1) + nx * j];
+            ese = grid[ip1 + nx * j];
             enw = grid[i + nx * (j + 1)];
-            ene = grid[(i + 1) + nx * (j + 1)];
+            ene = grid[ip1 + nx * (j + 1)];
 
             if (std::isnan(esw) || std::isnan(ese) || std::isnan(enw) || std::isnan(ene) || 
                 esw == missing || ese == missing || enw == missing || ene == missing) continue;
@@ -344,32 +347,37 @@ std::vector<Contour> makeContours(const T* grid, const float* xs, const float* y
             float x_floor = floorf(plit->x), y_floor = floorf(plit->y);
             int i = static_cast<int>(x_floor), j = static_cast<int>(y_floor);
 
+            // Handle the global case on the seam
+            int ip1 = i == nx - 1 ? 0 : i + 1;
+            float xs_ip1 = i == nx - 1 ? xs[0] + 360 : xs[i + 1];
+
             if (x_floor != plit->x && y_floor == plit->y) {
                 // y is either 0 or 1, but x is not, so it's on either the north or south edge of the cell
                 float grid1 = static_cast<float>(grid[i + j * nx]);
-                float grid2 = static_cast<float>(grid[(i + 1) + j * nx]);
+                float grid2 = static_cast<float>(grid[ip1 + j * nx]);
                 float alpha = (value - grid1) / (grid2 - grid1);
 
-                plit->x = xs[i] * (1 - alpha) + xs[i + 1] * alpha;
+                plit->x = xs[i] * (1 - alpha) + xs_ip1 * alpha;
                 plit->y = ys[j];
             }
             else if (x_floor == plit->x && y_floor != plit->y) {
+                int ip0 = i == nx ? 0 : i;
                 // x is either 0 or 1, but y is not, so it's either on the east or west edge of the cell
-                float grid1 = static_cast<float>(grid[i + j * nx]);
-                float grid2 = static_cast<float>(grid[i + (j + 1) * nx]);
+                float grid1 = static_cast<float>(grid[ip0 + j * nx]);
+                float grid2 = static_cast<float>(grid[ip0 + (j + 1) * nx]);
                 float alpha = (value - grid1) / (grid2 - grid1);
 
-                plit->x = xs[i];
+                plit->x = i == nx ? xs[0] + 360 : xs[i];
                 plit->y = ys[j] * (1 - alpha) + ys[j + 1] * alpha;
             }
             else {
                 // neither x nor y are 0 or 1, so we're in the middle of the cell, and it's time to use the center point
                 float grid_sw = static_cast<float>(grid[i + nx * j]);
-                float grid_se = static_cast<float>(grid[(i + 1) + nx * j]);
+                float grid_se = static_cast<float>(grid[ip1 + nx * j]);
                 float grid_nw = static_cast<float>(grid[i + nx * (j + 1)]);
-                float grid_ne = static_cast<float>(grid[(i + 1) + nx * (j + 1)]);
+                float grid_ne = static_cast<float>(grid[ip1 + nx * (j + 1)]);
                 float grid_c = (grid_sw + grid_se + grid_nw + grid_ne) * 0.25;
-                float x_c = (xs[i] + xs[i + 1]) * 0.5;
+                float x_c = (xs[i] + xs_ip1) * 0.5;
                 float y_c = (ys[j] + ys[j + 1]) * 0.5;
 
                 float residual_x = plit->x - x_floor;
@@ -382,7 +390,7 @@ std::vector<Contour> makeContours(const T* grid, const float* xs, const float* y
                 }
                 else if (residual_x > 0.5 && residual_y < 0.5) {
                     float alpha = (value - grid_se) / (grid_c - grid_se);
-                    plit->x = xs[i + 1] * (1 - alpha) + x_c * alpha;
+                    plit->x = xs_ip1 * (1 - alpha) + x_c * alpha;
                     plit->y = ys[j] * (1 - alpha) + y_c * alpha;
                 }
                 else if (residual_x < 0.5 && residual_y > 0.5) {
@@ -392,7 +400,7 @@ std::vector<Contour> makeContours(const T* grid, const float* xs, const float* y
                 }
                 else {
                     float alpha = (value - grid_ne) / (grid_c - grid_ne);
-                    plit->x = xs[i + 1] * (1 - alpha) + x_c * alpha;
+                    plit->x = xs_ip1 * (1 - alpha) + x_c * alpha;
                     plit->y = ys[j + 1] * (1 - alpha) + y_c * alpha;
                 }
             }
@@ -404,10 +412,10 @@ std::vector<Contour> makeContours(const T* grid, const float* xs, const float* y
     return contours;
 };
 
-template std::vector<Contour> makeContours(const float* grid, const float* xs, const float* ys, const int nx, const int ny, const std::vector<float>& value, const bool quad_as_tri,
-                                           const float missing);
-template std::vector<Contour> makeContours(const float16_t* grid, const float* xs, const float* ys, const int nx, const int ny, const std::vector<float>& value, const bool quad_as_tri,
-                                           const float16_t missing);
+template std::vector<Contour> makeContours(const float* grid, const float* xs, const float* ys, const int nx, const int ny, const std::vector<float>& value, 
+                                           const bool is_global, const bool quad_as_tri, const float missing);
+template std::vector<Contour> makeContours(const float16_t* grid, const float* xs, const float* ys, const int nx, const int ny, const std::vector<float>& value,
+                                           const bool is_global, const bool quad_as_tri, const float16_t missing);
 
 template<typename T>
 std::vector<float> getContourLevels(T* grid, int nx, int ny, float interval, T missing) noexcept {

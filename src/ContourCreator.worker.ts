@@ -28,6 +28,11 @@ interface FieldContourOpts {
      * Add triangles in the contouring, which takes longer and generates more detailed (not necessarily smoother or better) contours
      */
     quad_as_tri?: boolean;
+
+    /**
+     * If the grid should be considered global
+     */
+    is_global?: boolean;
 }
 
 interface ContourCreatorOpts extends FieldContourOpts {
@@ -42,6 +47,7 @@ async function contourCreator(data: ContourableTypedArray, grid_coords: GridCoor
     const interval = opts.interval === undefined ? 0 : opts.interval;
     const quad_as_tri = opts.quad_as_tri === undefined ? false : opts.quad_as_tri;
     const missing = opts.missing_value === undefined ? NaN : opts.missing_value;
+    const is_global = opts.is_global === undefined ? false : opts.is_global;
 
     const msm = _msm === null ? await initMSModule({}) : _msm;
     _msm = msm;
@@ -50,7 +56,7 @@ async function contourCreator(data: ContourableTypedArray, grid_coords: GridCoor
     const makeContours = data instanceof Float32Array ? msm.makeContoursFloat32 : msm.makeContoursFloat16;
 
     const levels = opts.levels === undefined ? getContourLevels(data, grid_coords.x.length, grid_coords.y.length, interval, missing) : opts.levels;
-    const contours = makeContours(data, grid_coords.x, grid_coords.y, levels, quad_as_tri, missing);
+    const contours = makeContours(data, grid_coords.x, grid_coords.y, levels, is_global, quad_as_tri, missing);
 
     return contours as ContourData;
 }

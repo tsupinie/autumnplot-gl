@@ -218,7 +218,7 @@ class RawScalarField<ArrayType extends TypedArray, GridType extends Grid> extend
             const miss_val = this.opts.missing_value === null ? NaN : this.opts.missing_value;
 
             const pool = getContourWorkerPool(undefined, 1); // 1 worker is the default; if the user requests more, the pool will be pre-created with the correct number of workers
-            const contour_data = await pool.contourCreator(tex_data, grid.getGridCoords(), {...opts, missing_value: miss_val});
+            const contour_data = await pool.contourCreator(tex_data, grid.getGridCoords(), {...opts, is_global: this.grid.is_global, missing_value: miss_val});
 
             for (const v in contour_data) {
                 for (let ic = 0; ic < contour_data[v].length; ic++) {

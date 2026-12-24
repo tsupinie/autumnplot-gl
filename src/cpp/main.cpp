@@ -111,7 +111,7 @@ void checkGridSize(size_t grid_size, int nx, int ny) {
 
 template<typename T>
 emscripten::val makeContoursWASM(const emscripten::val& data, const emscripten::val& xs, const emscripten::val& ys, const emscripten::val& values,
-                                 const emscripten::val& quad_as_tri_, const emscripten::val& missing) {
+                                 const emscripten::val& is_global_, const emscripten::val& quad_as_tri_, const emscripten::val& missing) {
     auto memory = emscripten::val::module_property("HEAPU8")["buffer"];
 
     int nx = xs["length"].as<int>();
@@ -139,11 +139,12 @@ emscripten::val makeContoursWASM(const emscripten::val& data, const emscripten::
     }
 
     bool quad_as_tri = quad_as_tri_.as<bool>();
+    bool is_global = is_global_.as<bool>();
     float missing_val = missing.as<float>();
 
     auto t1 = std::chrono::steady_clock::now();
 
-    std::vector<Contour> contours = makeContours(data_ary, xs_ary, ys_ary, nx, ny, levels, quad_as_tri, T(missing_val));
+    std::vector<Contour> contours = makeContours(data_ary, xs_ary, ys_ary, nx, ny, levels, is_global, quad_as_tri, T(missing_val));
 
     auto t2 = std::chrono::steady_clock::now();
  
